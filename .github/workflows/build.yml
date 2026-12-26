@@ -1,0 +1,56 @@
+name: build
+on:
+  push:
+    branches-ignore: [tests]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -project Kniot.xcodeproj -scheme Kniot -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | grep -E "error:|warning: .*swift|BUILD" | head -60
+      - name: Run in simulator
+        run: |
+          mkdir -p shots
+          DEVICE=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/Build/Products/Debug-iphonesimulator/Kniot.app
+          APP=com.hakelim.kniot
+          HE='-AppleLanguages (he) -AppleLocale he_IL'
+          xcrun simctl launch --console-pty "$DEVICE" $APP -selftest | tee selftest.txt
+          grep -q "SELFTEST OK" selftest.txt
+          shot() {
+            name=$1; shift
+            xcrun simctl terminate "$DEVICE" $APP >/dev/null 2>&1 || true
+            xcrun simctl launch "$DEVICE" $APP "$@" -AppleLanguages "(he)" -AppleLocale he_IL
+            sleep 8
+            xcrun simctl io "$DEVICE" screenshot "shots/$name.png"
+          }
+          sleep 5
+          shot 1-first-run
+          shot 2-empty -seenGuide YES
+          for s in main typing store edit importText favorites aisles lists; do
+            shot "3-$s" -demo -screen $s
+          done
+          xcrun simctl ui "$DEVICE" appearance dark
+          shot 4-dark -demo
+          xcrun simctl ui "$DEVICE" appearance light
+          xcrun simctl ui "$DEVICE" content_size accessibility-large
+          shot 5-bigtext-main -demo
+          shot 5-bigtext-store -demo -screen store
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots
