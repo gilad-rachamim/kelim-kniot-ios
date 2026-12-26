@@ -73,6 +73,12 @@ enum Parser {
         func unitOf(_ s: String) -> String? { unitAlias[Catalog.normalize(s)] }
         // "שקיות זבל" הוא מוצר ולא יחידת מידה
         func isProduct(_ parts: ArraySlice<String>) -> Bool { Catalog.index[Catalog.normalize(parts.joined(separator: " "))] != nil }
+        // "קילו וחצי עגבניות"
+        var half = 0.0
+        if let i = w.indices.dropFirst().first(where: { w[$0] == "וחצי" && unitOf(w[$0 - 1]) != nil }) {
+            w.remove(at: i)
+            half = 0.5
+        }
 
         if w.count > 1, let v = value(w[0]) ?? numberWords[w[0]] {
             qty = v
@@ -92,7 +98,11 @@ enum Parser {
         } else if w.count > 1, let v = value(w[w.count - 1]), w[w.count - 2] != "ב" {
             qty = v
             w.removeLast()
+        } else if w.count > 1, unitOf(w[w.count - 1]) == "ק״ג" {
+            unit = "ק״ג"
+            w.removeLast()
         }
+        if !unit.isEmpty { qty += half }
         if w.count > 1, w[0] == "של" { w.removeFirst() }
         let name = w.joined(separator: " ")
         guard name.contains(where: { $0.isLetter }) else { return nil }

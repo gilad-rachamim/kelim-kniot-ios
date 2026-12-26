@@ -183,7 +183,7 @@ final class Store: ObservableObject {
 
     func suggestions(_ text: String) -> [String] {
         let onList = Set(pending.map { Catalog.normalize($0.name) })
-        let typed = text.split(whereSeparator: { $0 == "," || $0 == "\n" }).last.map(String.init) ?? ""
+        let typed = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "," || $0 == "\n" }).last.map(String.init) ?? ""
         let query = Catalog.normalize(Parser.parse(typed).first?.name ?? "")
         let history = data.counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
         let pool: [String] = query.isEmpty ? data.favorites + history : data.favorites + history + Catalog.names

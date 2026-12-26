@@ -181,7 +181,7 @@ struct MainView: View {
 
     /// בחירת הצעה שומרת את הכמות שכבר הוקלדה
     private func pick(_ name: String) {
-        var parts = text.split(whereSeparator: { $0 == "," || $0 == "\n" }).map(String.init)
+        var parts = text.split(omittingEmptySubsequences: false, whereSeparator: { $0 == "," || $0 == "\n" }).map(String.init)
         let last = parts.popLast().flatMap { Parser.parse($0).first }
         for p in parts { store.add(p) }
         withAnimation { store.add(name: name, qty: last?.qty ?? 1, unit: last?.unit ?? "") }

@@ -13,6 +13,11 @@ struct KniotApp: App {
 
     init() {
         #if DEBUG
+        // בדיקות בענן: התחלה נקייה
+        if ProcessInfo.processInfo.environment["UITEST_RESET"] == "1" {
+            try? FileManager.default.removeItem(at: Store.defaultFile)
+            UserDefaults.standard.removeObject(forKey: "seenGuide")
+        }
         if ProcessInfo.processInfo.arguments.contains("-selftest") { SelfTest.run() }
         if ProcessInfo.processInfo.arguments.contains("-demo") {
             _store = StateObject(wrappedValue: Demo.store())
