@@ -45,10 +45,7 @@ struct StoreModeView: View {
                 }
                 ForEach(falling) { f in
                     FallingChip(name: f.name, from: f.from, to: CGPoint(x: geo.size.width / 2, y: geo.size.height - 45))
-                        .environment(\.layoutDirection, .rightToLeft)
                 }
-                // מיקומים מוחלטים: בלי היפוך של ימין לשמאל
-                .environment(\.layoutDirection, .leftToRight)
             }
             .coordinateSpace(name: "store")
         }
