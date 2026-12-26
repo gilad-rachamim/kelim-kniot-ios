@@ -34,7 +34,7 @@ jobs:
             name=$1; shift
             xcrun simctl terminate "$DEVICE" $APP >/dev/null 2>&1 || true
             xcrun simctl launch "$DEVICE" $APP "$@" -AppleLanguages "(he)" -AppleLocale he_IL
-            sleep 8
+            sleep 12
             xcrun simctl io "$DEVICE" screenshot "shots/$name.png"
           }
           sleep 5
