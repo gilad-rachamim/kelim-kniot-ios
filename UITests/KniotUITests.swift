@@ -36,10 +36,14 @@ final class KniotUITests: XCTestCase {
         String(String.UnicodeScalarView(s.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) && !(0x200E...0x200F).contains($0.value) }))
     }
 
-    private func find(_ query: XCUIElementQuery, _ part: String, _ wait: TimeInterval = 10) -> XCUIElement? {
+    private func find(_ query: XCUIElementQuery, _ part: String, _ wait: TimeInterval = 10, skipCheckbox: Bool = false) -> XCUIElement? {
         let end = Date().addingTimeInterval(wait)
         repeat {
-            for e in query.allElementsBoundByIndex where e.exists && clean(e.label).contains(part) { return e }
+            for e in query.allElementsBoundByIndex where e.exists && clean(e.label).contains(part) {
+                // עיגול הסימון נושא גם הוא את שם המוצר
+                if skipCheckbox && (e.label.hasPrefix("לסמן") || e.label.hasPrefix("להחזיר")) { continue }
+                return e
+            }
             usleep(300_000)
         } while Date() < end
         return nil
@@ -50,12 +54,12 @@ final class KniotUITests: XCTestCase {
     /// שורה ברשימה (אולי צריך לגלול אליה)
     private func row(_ part: String) -> XCUIElement? {
         for _ in 0..<5 {
-            if let e = find(app.cells.buttons, part, 2) { return e }
+            if let e = find(app.cells.buttons, part, 2, skipCheckbox: true) { return e }
             app.swipeUp()
         }
         for _ in 0..<5 {
             app.swipeDown()
-            if let e = find(app.cells.buttons, part, 1) { return e }
+            if let e = find(app.cells.buttons, part, 1, skipCheckbox: true) { return e }
         }
         return nil
     }
@@ -208,7 +212,7 @@ final class KniotUITests: XCTestCase {
         shot("17-menu")
         tap("הרשימות שלי")
         audit("18-lists")
-        let name = app.textFields.firstMatch
+        let name = app.textFields.matching(NSPredicate(format: "placeholderValue CONTAINS %@", "לשבת")).firstMatch
         name.tap()
         name.typeText("לחג\n")
         XCTAssertTrue(app.navigationBars["לחג"].waitForExistence(timeout: 10), "new list not opened")
