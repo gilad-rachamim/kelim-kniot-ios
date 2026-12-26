@@ -222,6 +222,7 @@ struct MainView: View {
                 } else if !store.pending.isEmpty || !store.basket.isEmpty {
                     Button { shopping = true } label: {
                         Label("בסופר", systemImage: "cart.fill").font(.headline).foregroundStyle(.white)
+                            .lineLimit(1).fixedSize()
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.tomatoFill)

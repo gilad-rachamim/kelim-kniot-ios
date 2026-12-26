@@ -56,16 +56,18 @@ struct StoreModeView: View {
 
     private var header: some View {
         HStack {
-            Button("סגירה") { dismiss() }.font(.title3)
+            Button("סגירה") { dismiss() }.font(.title3).lineLimit(1).fixedSize()
             Spacer()
             Text(store.pending.isEmpty ? "הכול בסל" : "נשארו \(store.pending.count)")
                 .font(.title2.bold())
+                .lineLimit(1).minimumScaleFactor(0.6)
             Spacer()
             Button {
                 if let last = history.popLast(), store.basket.contains(where: { $0.id == last.id }) {
                     withAnimation { store.toggle(last) }
                 }
-            } label: { Label("ביטול", systemImage: "arrow.uturn.backward") }
+            } label: { Image(systemName: "arrow.uturn.backward").font(.title2) }
+            .accessibilityLabel("ביטול הסימון האחרון")
             .disabled(history.isEmpty)
         }
         .padding()
