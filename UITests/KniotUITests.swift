@@ -82,8 +82,8 @@ final class KniotUITests: XCTestCase {
     func testGuideOnceAndEmptyState() {
         launch(guide: true)
         audit("01-guide1")
-        tap("הבא"); shot("02-guide2")
-        tap("הבא"); shot("03-guide3")
+        tap("הבא"); sleep(1); shot("02-guide2")
+        tap("הבא"); sleep(1); shot("03-guide3")
         tap("מתחילים")
         XCTAssertTrue(has("הרשימה ריקה"))
         audit("04-empty")
@@ -97,9 +97,10 @@ final class KniotUITests: XCTestCase {
         launch()
         type(["חלב 2", "חצי קילו חומוס", "עגבניות 1.5 קילו", "2 בקבוקי יין", "קילו וחצי בצל", "לחם"], close: false)
         shot("05-typing-after")
+        tap("סגירת המקלדת")
         for (name, qty) in [("חלב", "×2"), ("חומוס", "0.5 ק״ג"), ("עגבניות", "1.5 ק״ג"), ("יין", "2 בקבוקים"), ("בצל", "1.5 ק״ג"), ("לחם", "")] {
             guard let r = row(name) else { XCTFail("missing \(name)"); continue }
-            XCTAssertTrue(clean(r.label).contains(qty), "\(name): \(clean(r.label))")
+            XCTAssertTrue(qty.isEmpty || clean(r.label).contains(qty), "\(name): \(clean(r.label))")
         }
         audit("06-list")
     }

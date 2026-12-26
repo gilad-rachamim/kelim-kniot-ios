@@ -3,6 +3,7 @@ import SwiftUI
 struct GuideView: View {
     let done: () -> Void
     @State private var page = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let pages: [(icon: String, title: String, text: String)] = [
         ("🥬", "כותבים, והרשימה מסתדרת", "כותבים למטה מה חסר, אפשר עם כמות: ״חלב 2״. כל מוצר נכנס למדף שלו, ואת סדר המדפים קובעים לפי הסופר שלכם."),
@@ -19,15 +20,20 @@ struct GuideView: View {
             TabView(selection: $page) {
                 ForEach(pages.indices, id: \.self) { i in
                     ScrollView {
-                        VStack(spacing: 22) {
-                            Text(pages[i].icon).font(.system(size: 96))
-                                .frame(width: 170, height: 170)
+                        // טקסט ענק: איור קטן, כדי שהכתוב ייכנס
+                        let big = typeSize.isAccessibilitySize
+                        VStack(spacing: big ? 12 : 22) {
+                            Text(pages[i].icon).font(.system(size: big ? 48 : 96))
+                                .frame(width: big ? 86 : 170, height: big ? 86 : 170)
                                 .background(Color.tomato.opacity(0.12), in: Circle())
                                 .accessibilityHidden(true)
                             Text(pages[i].title).font(.title.bold()).multilineTextAlignment(.center)
                             Text(pages[i].text).font(.title3).multilineTextAlignment(.center)
                         }
-                        .padding(30)
+                        .padding(.horizontal, big ? 20 : 30)
+                        .padding(.top, big ? 8 : 30)
+                        // מקום לנקודות הדפים, שלא יכסו את הטקסט
+                        .padding(.bottom, 56)
                     }
                     .tag(i)
                 }

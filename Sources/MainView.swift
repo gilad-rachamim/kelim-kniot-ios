@@ -14,6 +14,7 @@ struct MainView: View {
     @State private var editing: ShopItem?
     @State private var shopping = false
     @State private var guide = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack {
@@ -131,7 +132,7 @@ struct MainView: View {
     private func shelf(_ aisle: Aisle) -> some View {
         HStack(spacing: 8) {
             Text(aisle.icon).accessibilityHidden(true)
-            Text(aisle.title).font(.headline).foregroundStyle(.primary)
+            Text(aisle.title).font(.headline).foregroundStyle(.primary).layoutPriority(1)
             Rectangle().fill(Color.tomato.opacity(0.5)).frame(height: 2)
         }
         .textCase(nil)
@@ -206,7 +207,7 @@ struct MainView: View {
                 }
             }
             HStack(spacing: 10) {
-                TextField("מה חסר? למשל: חלב 2", text: $text)
+                TextField(typeSize.isAccessibilitySize ? "מה חסר?" : "מה חסר? למשל: חלב 2", text: $text)
                     .focused($typing)
                     .submitLabel(.done)
                     .onSubmit(submit)

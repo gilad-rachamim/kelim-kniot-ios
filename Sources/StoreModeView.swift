@@ -77,7 +77,10 @@ struct StoreModeView: View {
         HStack(spacing: 14) {
             Circle().strokeBorder(Color.tomato, lineWidth: 3).frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 2) {
+                // מילה לא נשברת באמצע: מקטינים אותה
                 Text(item.name).font(.system(size: size, weight: .bold))
+                    .lineLimit(item.name.split(separator: " ").count)
+                    .minimumScaleFactor(0.5)
                 if !item.note.isEmpty { Text(item.note).font(.title3).foregroundStyle(.secondary) }
             }
             Spacer()
